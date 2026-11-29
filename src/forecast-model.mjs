@@ -1,6 +1,6 @@
 // Server counterpart of the browser model. Parity is checked against index.html.
 // This module never reads a prediction, probability or timestamp from the client.
-export const MODEL_VERSION = 'poisson-v1-20261115';
+export const MODEL_VERSION = 'poisson-v2-compatible-20261129';
 export function createFootballModel(referenceDate) {
   function today() { return referenceDate ?? new Intl.DateTimeFormat('sv-SE', {timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()); }
   function daysBetween(a,b) { return Math.round((Date.parse(b+'T12:00:00Z')-Date.parse(a+'T12:00:00Z'))/86400000); }
@@ -62,15 +62,20 @@ function weightedMean(rows,field,priorMean,prior=5) {
     for(let i=0;i<homeP.length;i++)for(let j=0;j<awayP.length;j++){const p=homeP[i]*awayP[j];norm+=p;grid.push({i,j,p});}
     grid.forEach(x=>x.p/=norm);
     const home=grid.filter(x=>x.i>x.j).reduce((a,x)=>a+x.p,0),draw=grid.filter(x=>x.i===x.j).reduce((a,x)=>a+x.p,0),away=1-home-draw;
-    const markets=MARKET_TYPES.map(([code,name,group,fn])=>({code,name,group,p:grid.filter(x=>fn(x.i,x.j)).reduce((a,x)=>a+x.p,0)})).filter(m=>m.p>.08&&m.p<.97);
+    const markets=MARKET_TYPES.map(([code,name,group,fn])=>({code,name,group,matches:fn,p:grid.filter(x=>fn(x.i,x.j)).reduce((a,x)=>a+x.p,0)})).filter(m=>m.p>.08&&m.p<.97);
     const used=new Set(),usedGroups=new Set();
+    let compatibleScores=grid;
     const tiers=TIERS.map(t=>{
-      const options=markets.filter(m=>!used.has(m.code)).sort((a,b)=>{
+      const options=markets.filter(m=>!used.has(m.code)&&compatibleScores.some(x=>m.matches(x.i,x.j))).sort((a,b)=>{
         const score=m=>Math.abs(Math.log((1/m.p)/t.target))+(usedGroups.has(m.group)?.05:0);
         return score(a)-score(b);
       });
-      const pick=options[0];if(!pick)return {...t,market:null}; used.add(pick.code);usedGroups.add(pick.group);
-      return {...t,market:pick};
+      const pick=options[0];
+      if(!pick)return {...t,market:null};
+      const {matches,...market}=pick;
+      compatibleScores=compatibleScores.filter(x=>matches(x.i,x.j));
+      used.add(market.code);usedGroups.add(market.group);
+      return {...t,market};
     });
     const strength=Math.min(playedHome,playedAway);
     const latest=previous.at(-1)?.date;

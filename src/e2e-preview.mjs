@@ -152,6 +152,15 @@ try {
       const detailPercentages=await page.locator('#modal-content .modal-pick p b:first-child').allTextContents();
       assert.deepEqual(detailPercentages,marketPercentages,
         'Opening details must preserve the displayed card probabilities');
+      const lab=page.locator('#match-lab');
+      await lab.waitFor();
+      await lab.locator('select').first().selectOption('over25');
+      await lab.locator('select').last().selectOption('under25');
+      assert.match(await lab.locator('[data-lab-relation]').innerText(),/s’excluent/);
+      assert.equal(Number.parseFloat(await lab.locator('[data-lab-both]').innerText()),0);
+      await lab.locator('select').last().selectOption('over15');
+      assert.match(await lab.locator('[data-lab-relation]').innerText(),/premier événement implique le second/);
+      assert.equal(await lab.locator('[data-lab-both]').innerText(),await lab.locator('[data-lab-a]').innerText());
       const comparison=page.locator('#modal-content .manual-odd').first();
       assert.equal(await comparison.getAttribute('open'),null,'Manual odds entry must be optional');
       await comparison.locator('summary').click();
@@ -179,6 +188,7 @@ try {
         await restrictedCard.locator('.featured-action').click();await restrictedPage.locator('#analysis-modal:not(.hidden)').waitFor({state:'visible'});
         assert.equal(await restrictedPage.locator('#modal-content .modal-pick h4').count(),1,'Free detail must not recalculate paid tiers');
         assert.equal(await restrictedPage.locator('#modal-content .score-card').count(),0,'Advanced model outputs must not appear in free detail');
+        assert.equal(await restrictedPage.locator('#match-lab').count(),0,'The match comparison requires the full score distribution');
         assert.doesNotMatch(await restrictedPage.locator('#analysis-modal').innerText(),/NaN|undefined/);
         console.log('PASS free presentation from filtered real snapshots at '+viewport.width+'px (Preview stays beta-open)');
       }finally{await restrictedContext.close();}

@@ -165,7 +165,7 @@ body{font-size:14px;letter-spacing:0}
 </style>
   <title>COTEGO | Le football, vu par les chiffres</title>
   <link rel="stylesheet" href="/cotego-rework.css?v=20261124-mobile-2">
-  <link rel="stylesheet" href="/cotego-sport.css?v=20261124-mobile-2">
+  <link rel="stylesheet" href="/cotego-sport.css?v=20261129-match-lab">
 </head>
 <body>
   <div class="app-shell">
@@ -206,7 +206,7 @@ body{font-size:14px;letter-spacing:0}
 
       <section class="page visible" id="page-home">
         <nav class="sports-nav" aria-label="Sports et résultats"><button class="selected" data-page="home"><span>⚽</span> Football</button><button data-page="lab"><span>◉</span> Tennis <small>LAB</small></button><button data-page="lab"><span>◈</span> Basket <small>LAB</small></button><button data-page="history" class="sports-results">Historique & résultats <span>›</span></button></nav>
-        <section class="matchday-banner" aria-labelledby="matchday-title"><div><h1 id="matchday-title">Football</h1><p>Calendrier, analyses et résultats.</p></div><button class="btn btn-outline" data-link="dashboard">Tous les matchs</button></section>
+        <section class="matchday-banner" aria-labelledby="matchday-title"><div><h1 id="matchday-title">Lire le match avant le coup d’envoi</h1><p>Explorez les résultats possibles, les buts et les mi-temps. Dans chaque analyse, comparez deux événements du même match.</p></div><button class="btn btn-outline" data-link="dashboard">Tous les matchs</button></section>
         <div class="home-workspace"><div class="home-center">
         <div class="home-intro"><div><h2>À l’affiche</h2></div><span class="home-status" id="home-data-status" role="status">Chargement des rencontres…</span></div>
         <div class="home-tabs" role="group" aria-label="Choisir un championnat">
@@ -225,7 +225,7 @@ body{font-size:14px;letter-spacing:0}
         </div><aside class="insight-rail" aria-label="Suivi COTEGO">
           <section class="rail-card"><div class="rail-heading"><span class="status-dot"></span><span>Vos prévisions</span></div><h3>Les résultats</h3><p>Prévisions avant match, résultats après match.</p><div class="rail-metric"><strong id="rail-recorded-count">—</strong><span>prévisions archivées</span></div><div id="rail-journal-status" class="rail-status" role="status">Vérification du journal…</div><button class="rail-link" data-page="history">Voir l'historique <span>›</span></button></section>
           <section class="rail-card odds-policy"><span class="rail-eyebrow">LES COTES RÉELLES</span><h3>Raccordement en cours.</h3><p id="rail-odds-status" class="rail-status">Vérification du raccordement…</p></section>
-          <section class="rail-card rail-plus"><span class="rail-eyebrow">BÊTA GRATUITE</span><h3>Trois cibles ouvertes.</h3><p>Après la bêta : cible 1,50 gratuite, analyses complètes avec Plus.</p><button class="btn btn-outline" data-link="membership">COTEGO Plus <span>›</span></button></section>
+          <section class="rail-card rail-plus"><h3>COTEGO Plus</h3><p>Le projet d’abonnement réunit le comparateur d’événements et les analyses détaillées. À découvrir pendant la bêta gratuite.</p><button class="btn btn-outline" data-link="membership">Voir l’offre envisagée</button></section>
         </aside></div>
         <p class="home-disclaimer">Probabilités estimées, pas des cotes de bookmaker. Modèle expérimental ; aucun gain garanti. <button type="button" data-link="method">Comprendre les estimations</button></p>
       </section>
@@ -320,7 +320,7 @@ body{font-size:14px;letter-spacing:0}
             <div class="membership-label">PROJET D'ABONNEMENT · NON COMMERCIALISÉ</div>
             <h2>COTEGO Plus</h2>
             <div class="membership-price">9,90 € <span>/ mois envisagés</span></div>
-            <p>Après la bêta : toutes les cibles et analyses détaillées.</p>
+            <p>Comparez deux événements d’un match et consultez les distributions détaillées. Les prévisions datées restent consultables dans le journal.</p>
             <p class="membership-meta">Le tarif et les fonctionnalités devront être confirmés avant ouverture. Aucun achat réel n'est possible actuellement.</p>
             <div class="billing-alert" id="billing-status"><strong>BÊTA GRATUITE :</strong> il n'existe pas encore de compte VIP ni de paiement en production. Les accès payants exigeront une identification fiable, des événements Stripe vérifiés et un contrôle serveur des droits.</div>
 
@@ -365,6 +365,7 @@ body{font-size:14px;letter-spacing:0}
   <div class="modal-overlay hidden" id="analysis-modal" role="presentation"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-header"><div><div class="section-overline">FICHE MATCH / PROBABILITÉS</div><h2 id="modal-title">Analyse de la rencontre</h2><p id="modal-subtitle"></p></div><button class="close-modal" id="close-modal" aria-label="Fermer">×</button></div><div id="modal-content"></div></div></div>
   <script src="/cotego-media.js?v=20261115-1"></script>
   <script src="/cotego-presentation.js?v=20261115-1"></script>
+  <script src="/cotego-match-lab.js?v=1"></script>
   <script>
 /* COTEGO 0.2 — no build tools, no keys, zero paid dependencies.
    Public-domain fixtures: https://github.com/openfootball/football.json
@@ -652,15 +653,20 @@ body{font-size:14px;letter-spacing:0}
     for(let i=0;i<homeP.length;i++)for(let j=0;j<awayP.length;j++){const p=homeP[i]*awayP[j];norm+=p;grid.push({i,j,p});}
     grid.forEach(x=>x.p/=norm);
     const home=grid.filter(x=>x.i>x.j).reduce((a,x)=>a+x.p,0),draw=grid.filter(x=>x.i===x.j).reduce((a,x)=>a+x.p,0),away=1-home-draw;
-    const markets=MARKET_TYPES.map(([code,name,group,fn])=>({code,name,group,p:grid.filter(x=>fn(x.i,x.j)).reduce((a,x)=>a+x.p,0)})).filter(m=>m.p>.08&&m.p<.97);
+    const markets=MARKET_TYPES.map(([code,name,group,fn])=>({code,name,group,matches:fn,p:grid.filter(x=>fn(x.i,x.j)).reduce((a,x)=>a+x.p,0)})).filter(m=>m.p>.08&&m.p<.97);
     const used=new Set(),usedGroups=new Set();
+    let compatibleScores=grid;
     const tiers=TIERS.map(t=>{
-      const options=markets.filter(m=>!used.has(m.code)).sort((a,b)=>{
+      const options=markets.filter(m=>!used.has(m.code)&&compatibleScores.some(x=>m.matches(x.i,x.j))).sort((a,b)=>{
         const score=m=>Math.abs(Math.log((1/m.p)/t.target))+(usedGroups.has(m.group)?.05:0);
         return score(a)-score(b);
       });
-      const pick=options[0];if(!pick)return {...t,market:null}; used.add(pick.code);usedGroups.add(pick.group);
-      return {...t,market:pick};
+      const pick=options[0];
+      if(!pick)return {...t,market:null};
+      const {matches,...market}=pick;
+      compatibleScores=compatibleScores.filter(x=>matches(x.i,x.j));
+      used.add(market.code);usedGroups.add(market.group);
+      return {...t,market};
     });
     const strength=Math.min(playedHome,playedAway);
     const latest=previous.at(-1)?.date;
@@ -980,8 +986,29 @@ body{font-size:14px;letter-spacing:0}
       const quote=m.score?`<strong>${outcome?.hit===true?'✓ Réussi':outcome?.hit===false?'✕ Non réalisé':'Non évaluable'}</strong><p>Score final (90 min) : ${m.score.join(' – ')}</p><small>${archived?'Prévision enregistrée avant le coup d’envoi.':'Scénario recalculé après match ; pas de prévision archivée.'}</small>`:`<details class="manual-odd"><summary>Comparer une cote</summary><label>Votre cote bookmaker<input class="odd-input" data-odd="${i}" type="number" min="1.01" max="1000" step="0.01" inputmode="decimal" placeholder="Ex. 1.85"></label><div class="value-output" id="odd-output-${i}">Saisissez une cote réelle</div></details>`;
       return `<div class="modal-pick"><div><div class="modal-pick-head"><i class="tier-dot ${tier.color}"></i>${escapeHtml(tier.name.toUpperCase())} · CIBLE ${tier.target.toFixed(2)}</div><h4>${escapeHtml(window.CotegoPresentation.marketLabel(tier.market,m))}</h4><p>Probabilité estimée : <b>${pct(p)}</b> · Cote théorique sans marge : <b>${theoreticalOdd}</b></p></div><div class="modal-pick-quote">${quote}</div></div>`;
     }).join('');
-    const overview=f.restricted?'<p class="analysis-brief">Accès Découverte · cible 1,50</p>':`<div class="modal-score"><div class="score-card"><small>BUTS ATTENDUS PAR LE MODÈLE · DOMICILE</small><strong>${f.lh.toFixed(2)}</strong> <span>buts</span></div><div class="score-card"><small>BUTS ATTENDUS PAR LE MODÈLE · EXTÉRIEUR</small><strong>${f.la.toFixed(2)}</strong> <span>buts</span></div></div><div class="prob-title">Distribution des résultats (1 / N / 2)</div><div class="prob-plot"><div style="width:${f.home*100}%"></div><div style="width:${f.draw*100}%"></div><div style="width:${f.away*100}%"></div></div><div class="prob-labels"><span>1 · ${(f.home*100).toFixed(1)} %</span><span>N · ${(f.draw*100).toFixed(1)} %</span><span>2 · ${(f.away*100).toFixed(1)} %</span></div><div class="prob-title">Trois niveaux de probabilité</div>`;
-    $('#modal-content').innerHTML=`${overview}${tierHTML}${f.restricted?'<p class="premium-lock">Cibles 2,00 et 3,00 et statistiques avancées : COTEGO Plus.</p>':''}<p class="analysis-brief">Estimations expérimentales · Les scénarios peuvent être corrélés.</p>${f.restricted?'':`<details class="analysis-more"><summary>Buts, mi-temps et simulateur buteur</summary><div>${footballExtrasMarkup(f,m,all)}</div></details>`}<details class="analysis-method"><summary>Méthode et limites des estimations</summary><div><div class="model-warning">⚠ ${escapeHtml(f.quality)}. Calcul basé sur ${f.historyCount} résultats précédant ce match, dont ${f.playedHome} matchs de l'équipe à domicile et ${f.playedAway} de l'équipe à l'extérieur (tous terrains). Dernier résultat disponible : ${escapeHtml(formatDateFull(lastResult))}. Modèle expérimental non calibré sur des données de validation indépendantes ; il n'intègre pas les absences ou compositions. Les cotes affichées sont théoriques, jamais des offres de bookmaker.</div><div class="modal-footer">Une valeur positive après saisie de votre cote indique seulement un écart mathématique selon <b>nos hypothèses non validées</b>. Elle ne signifie pas qu'un pari est rentable ni recommandé. Les trois scénarios peuvent être corrélés ; ils ne doivent pas être présentés comme un combiné.</div></div></details>`;
+    const canCompare=!f.restricted && f.grid?.length && window.CotegoMatchLab;
+    const comparison=canCompare?`<section class="match-lab" id="match-lab" aria-labelledby="match-lab-title">
+      <header><h3 id="match-lab-title">Comparer deux événements</h3><p>Choisissez deux situations à vérifier sur ce match.</p></header>
+      <div class="match-lab-controls">
+        <label><span>Premier événement</span><select></select></label>
+        <label><span>Second événement</span><select></select></label>
+      </div>
+      <div class="match-lab-results" role="status">
+        <dl>
+          <div><dt>Premier</dt><dd data-lab-a></dd></div>
+          <div><dt>Second</dt><dd data-lab-b></dd></div>
+          <div><dt>Les deux</dt><dd data-lab-both></dd></div>
+        </dl>
+        <p data-lab-relation></p>
+      </div>
+      <div class="match-lab-bar" aria-hidden="true"><i data-lab-segment="onlyA"></i><i data-lab-segment="both"></i><i data-lab-segment="onlyB"></i><i data-lab-segment="neither"></i></div>
+      <ul class="match-lab-key"><li><i class="only-a" aria-hidden="true"></i>Premier seul</li><li><i class="both" aria-hidden="true"></i>Les deux</li><li><i class="only-b" aria-hidden="true"></i>Second seul</li><li><i class="neither" aria-hidden="true"></i>Aucun</li></ul>
+      <p class="match-lab-method">Estimations issues de la même grille de scores. Pour les mi-temps, le modèle attribue en moyenne 45 % des buts à la première et 55 % à la seconde.</p>
+      <p class="match-lab-coverage">Corners et fautes · historique détaillé indisponible</p>
+    </section>`:'';
+    const overview=f.restricted?'<p class="analysis-brief">Accès Découverte · cible 1,50</p>':`<div class="modal-score"><div class="score-card"><small>BUTS ATTENDUS PAR LE MODÈLE · DOMICILE</small><strong>${f.lh.toFixed(2)}</strong> <span>buts</span></div><div class="score-card"><small>BUTS ATTENDUS PAR LE MODÈLE · EXTÉRIEUR</small><strong>${f.la.toFixed(2)}</strong> <span>buts</span></div></div><div class="prob-title">Distribution des résultats (1 / N / 2)</div><div class="prob-plot"><div style="width:${f.home*100}%"></div><div style="width:${f.draw*100}%"></div><div style="width:${f.away*100}%"></div></div><div class="prob-labels"><span>1 · ${(f.home*100).toFixed(1)} %</span><span>N · ${(f.draw*100).toFixed(1)} %</span><span>2 · ${(f.away*100).toFixed(1)} %</span></div><div class="prob-title">Trois événements évalués séparément</div>`;
+    $('#modal-content').innerHTML=`${comparison}${overview}${tierHTML}${f.restricted?'<p class="premium-lock">Cibles 2,00 et 3,00 et statistiques avancées : COTEGO Plus.</p>':''}<p class="analysis-brief">Estimations expérimentales · Les scénarios peuvent être corrélés.</p>${f.restricted?'':`<details class="analysis-more"><summary>Buts, mi-temps et simulateur buteur</summary><div>${footballExtrasMarkup(f,m,all)}</div></details>`}<details class="analysis-method"><summary>Méthode et limites des estimations</summary><div><div class="model-warning">⚠ ${escapeHtml(f.quality)}. Calcul basé sur ${f.historyCount} résultats précédant ce match, dont ${f.playedHome} matchs de l'équipe à domicile et ${f.playedAway} de l'équipe à l'extérieur (tous terrains). Dernier résultat disponible : ${escapeHtml(formatDateFull(lastResult))}. Modèle expérimental non calibré sur des données de validation indépendantes ; il n'intègre pas les absences ou compositions. Les cotes affichées sont théoriques, jamais des offres de bookmaker.</div><div class="modal-footer">Une valeur positive après saisie de votre cote indique seulement un écart mathématique selon <b>nos hypothèses non validées</b>. Elle ne signifie pas qu'un pari est rentable ni recommandé. Les trois scénarios peuvent être corrélés ; ils ne doivent pas être présentés comme un combiné.</div></div></details>`;
+    if(canCompare)window.CotegoMatchLab.mount($('#match-lab'),f.grid,m);
     ['scorer-team','scorer-name','scorer-share','scorer-minutes'].forEach(id=>$('#'+id)?.addEventListener('input',()=>updateScorer(f)));
     $('#scorer-team')?.addEventListener('change',()=>updateScorer(f));
     $$('.odd-input').forEach(input=>input.addEventListener('input',e=>{
@@ -1231,7 +1258,7 @@ body{font-size:14px;letter-spacing:0}
     }, {once:true});
   }
   </script>
-  <script src="/cotego-platform.js?v=20261129-competition-1" defer></script>
+  <script src="/cotego-platform.js?v=20261129-match-lab" defer></script>
   <script src="/cotego-account-test.js" defer></script>
 </body>
 </html>

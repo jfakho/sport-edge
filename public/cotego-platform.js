@@ -67,7 +67,9 @@ window.addEventListener('cotego:analysis',async e=>{
   const quotes=data.scenarios||[];
   panel.innerHTML='<h3>Cotes relevées chez les bookmakers</h3>'+(quotes.some(q=>q.average!==null)?quotes.map(q=>`<div class="book-quote"><strong>${escape(q.name)}</strong> · ${q.average===null?'Aucune cote comparable disponible':`moyenne ${q.average.toFixed(2)} sur ${q.books.length} bookmaker(s)`}${q.books.map(b=>`<br>${escape(b.bookmaker)} : ${b.price.toFixed(2)} · relevé ${time(b.updatedAt)}`).join('')}</div>`).join('')+'<p>La moyenne est un indicateur de comparaison. Chaque bookmaker propose sa propre cote, susceptible d’évoluer.</p>':`<p>${({not_configured:'Les cotes réelles ne sont pas encore activées sur cette preview.',storage_unavailable:'Les relevés de cotes sont momentanément indisponibles.',not_selected:'Le quota gratuit est réservé aux trois affiches prioritaires de la journée.',too_early:'Le relevé sera disponible à l’approche du coup d’envoi pour les affiches prioritaires.',budget_exhausted:'Le budget de crédits est préservé ; aucun nouveau relevé n’est demandé.',no_match:'Aucune correspondance de rencontre suffisamment sûre n’a été trouvée.',unavailable:'Les cotes sont momentanément indisponibles.',pending:'Le relevé est en cours de préparation.'})[data.status]||'Aucune cote comparable disponible pour ces scénarios.'}</p>`);
   if(recordedAt)panel.innerHTML+=`<small>Prévision statistique enregistrée le ${time(recordedAt)}, avant le coup d’envoi.</small>`;
-  $('#modal-content').prepend(panel);
+  const comparison=$('#match-lab');
+  if(comparison)comparison.after(panel);
+  else $('#modal-content').prepend(panel);
 });
 statusPromise.then(status=>{if(!status)throw Error('Unavailable');if($('#rail-odds-status'))$('#rail-odds-status').textContent=status.oddsConfigured?'Fournisseur configuré · cotes sous réserve de disponibilité.':'Cotes réelles non activées sur cette preview.';}).catch(()=>{$('#rail-odds-status').textContent='État du flux momentanément indisponible.';});
 loadJournal();
