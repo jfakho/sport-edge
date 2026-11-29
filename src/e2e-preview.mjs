@@ -162,15 +162,16 @@ try {
         'Card and detail must share their historical sample');
       await page.locator('#close-modal').click();
       console.log('PASS actual featured forecast consistency at '+viewport.width+'px');
-      // Exercise the free UI using the genuine HTTP snapshots above, filtered
-      // with the server policy. This does not activate freemium on the Preview.
+      // Select a verified upcoming fixture with a recorded free tier. The first
+      // beta card can instead be a simulation with no server-provided analysis.
+      const freeMatch=french.matches.find(match=>Date.parse(match._kickoffUtc)>Date.now()
+        && match._prediction?.analysis?.tiers?.some(tier=>tier.target===1.5&&tier.market));
+      assert.ok(freeMatch,'A verified Ligue 1 fixture with a recorded free tier is required');
+      const freeFeed=filterPremiumPayload({...featuredFeed,competitions:[{...french,matches:[freeMatch]}]},
+        {mode:'freemium',plan:'guest',allowedTargets:[1.5]});
       const restrictedContext=await browser.newContext({viewport,serviceWorkers:'block'});
       try{
-        await restrictedContext.route('**/api/football*',async route=>{
-          const body=verifiedFeeds.get(route.request().url());
-          if(!body)return route.abort();
-          return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(filterPremiumPayload(JSON.parse(body),{mode:'freemium',plan:'guest',allowedTargets:[1.5]}))});
-        });
+        await restrictedContext.route('**/api/football-featured',route=>route.fulfill({json:freeFeed}));
         const restrictedPage=await restrictedContext.newPage();await restrictedPage.goto(base,{waitUntil:'domcontentloaded'});
         const restrictedCard=restrictedPage.locator('#featured-grid .featured-card').first();await restrictedCard.waitFor({state:'visible',timeout:15000});
         assert.equal(await restrictedCard.locator('.featured-scenario-market').count(),1,'Free UI must display only the server-provided tier');
