@@ -25,7 +25,9 @@ test('concurrent rerenders share one pending journal request',async()=>{
 });
 test('a slow previous competition cannot overwrite a cached current journal',async()=>{
   const h=harness();h.requests[0].resolve(journal('French snapshot'));await flush();
-  h.select('en.1');h.select('fr.1');
+  h.select('en.1');
+  assert.equal(h.element('#journal-content').textContent,'Chargement du journal…');
+  h.select('fr.1');
   assert.equal(h.requests.length,2);
   h.requests[1].resolve(journal('English snapshot'));await flush();
   assert.match(h.element('#journal-content').innerHTML,/French snapshot/);

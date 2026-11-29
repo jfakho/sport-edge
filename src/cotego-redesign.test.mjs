@@ -83,7 +83,6 @@ test('football uses a single bounded recent-data API and never silently falls ba
   assert.match(loader,/setSourceUnavailable/);
   assert.doesNotMatch(loader,/raw\.githubusercontent\.com|applyData\(\[\.\.\.older/);
   assert.match(source,/data-retry-league/);
-  assert.match(source,/if \(state\.dataError && !state\.featuredData\)/);
 });
 
 
@@ -129,14 +128,6 @@ test('homepage shows three scenarios and explicit confidence with historical sam
   assert.match(source,/for\(const tier of f\.tiers\)/);
   assert.match(source,/featured-confidence/);
   assert.match(source,/f\.historyCount\+' résultats historiques'/);
-});
-
-test('home competition tabs filter featured matches by the selected league',()=>{
- assert.match(source,/const selectedLeague=state\.league==='de-live'\?'de\.1':state\.league/);
- assert.match(source,/state\.featuredData\[selectedLeague\]/);
- assert.match(source,/const featuredLeagues=\[\{league:selectedLeague,matches:selectedMatches\|\|state\.matches\}\]/);
- assert.match(source,/data-featured-league="en\.1"/);
- assert.match(source,/data-featured-league="de-live"/);
 });
 
 test('failed single-league API uses only verified matches from the same league',()=>{

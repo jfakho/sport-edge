@@ -24,7 +24,9 @@ function renderJournal(data,league){
   host.innerHTML=`<section class="journal-intro"><span class="journal-tag">PRÉVISIONS AVANT MATCH</span><h2>Le bilan de nos scénarios enregistrés</h2><p>Chaque prévision est enregistrée avant le coup d’envoi. Le taux de réussite porte uniquement sur les résultats finaux vérifiés. ${escape(data.coverage||'')}</p></section><div class="history-summary">${stats}</div>${data.records.length?`<section class="history-log journal-log"><div class="journal-log-heading"><h3>Les dernières prévisions</h3><span>${data.records.length} rencontre${data.records.length>1?'s':''}</span></div><p>— En attente · ✓ Réussi · ✕ Non réalisé. Les probabilités sont des estimations, pas des cotes.</p><div class="journal-records">${data.records.map(recordCard).join('')}</div></section>`:'<section class="history-log"><h3>Le suivi commence maintenant.</h3><p>Les anciens matchs ne seront pas remplis après coup. Les prochaines affiches enregistrées constitueront notre premier échantillon de validation.</p></section>'}`;
 }
 async function loadJournal(league=selectedLeague,force=false){
-  league=league==='de-live'?'de.1':league;selectedLeague=league;
+  league=league==='de-live'?'de.1':league;
+  const changed=league!==selectedLeague;
+  selectedLeague=league;
   const request=++requestNumber;
   document.querySelectorAll('[data-competition]').forEach(b=>b.classList.toggle('selected',(b.dataset.competition==='de-live'?'de.1':b.dataset.competition)===league));
   if(['demo','custom'].includes(league)){
@@ -32,6 +34,11 @@ async function loadJournal(league=selectedLeague,force=false){
     if(league==='demo')$('.retrospective-section').open=true;return;
   }
   const cached=histories.get(league);if(cached&&!force&&Date.now()-cached.at<30000){renderJournal(cached.data,league);return;}
+  if(changed){
+    $('#rail-recorded-count').textContent='—';
+    $('#rail-journal-status').textContent='Chargement du journal…';
+    $('#journal-content').textContent='Chargement du journal…';
+  }
   try {
     if(!pendingHistories.has(league)){
       const pending=json('/api/predictions?league='+encodeURIComponent(league))

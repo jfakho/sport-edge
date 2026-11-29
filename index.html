@@ -516,7 +516,11 @@ body{font-size:14px;letter-spacing:0}
     if(league==='all'){state.allCompetitions=true;updateUI();return;}
     state.allCompetitions=false;
     const requestId=++leagueRequestId;
+    if(state.league!==league){
+      state.matches=[];state.played=[];state.upcoming=[];
+    }
     state.league=league;$('#league-select').value=league;state.loaded=false;
+    window.dispatchEvent(new CustomEvent('cotego:competition',{detail:{league}}));
     if(state.currentPage==='history')renderHistory();
     state.archiveFallback=false;state.dataError='';
     renderFeatured();
@@ -548,7 +552,7 @@ body{font-size:14px;letter-spacing:0}
         throw new Error(reason||('Service indisponible (HTTP '+response.status+')'));
       }
       const payload=await response.json();
-      if(!payload?.ok||!Array.isArray(payload.matches))throw new Error('Réponse sportive non valide');
+      if(!payload?.ok||payload.league!==providerLeague||!Array.isArray(payload.matches))throw new Error('Réponse sportive non valide');
       const excludedLive=new Set(['IN_PLAY','PAUSED','LIVE','HALFTIME','EXTRA_TIME','PENALTY_SHOOTOUT']);
       const rows=decodeDataset({matches:payload.matches.filter(m=>!excludedLive.has(m._status))},providerLeague);
       if(!rows.length)throw new Error('Aucune rencontre vérifiable');
@@ -778,9 +782,11 @@ body{font-size:14px;letter-spacing:0}
       if(value!==undefined)el.textContent=String(value);
       parent.appendChild(el);return el;
     };
-    // Featured matches from verified competitions remain usable when the selected
-    // league endpoint fails independently (e.g. provider rate limiting).
-    if (state.dataError && !state.featuredData) {
+    const selectedLeague=state.league==='de-live'?'de.1':state.league;
+    const selectedMatches=state.loaded && !state.dataError
+      ? state.matches
+      : state.featuredData?.[selectedLeague];
+    if (state.dataError && !selectedMatches?.length) {
       status.textContent='Source sportive indisponible';
       add(root,'div','featured-empty',state.dataError);
       const retry=add(root,'button','featured-action','Réessayer');
@@ -788,17 +794,16 @@ body{font-size:14px;letter-spacing:0}
       $('#home-selection-count').textContent='Aucune donnée vérifiée';
       return;
     }
-    if (!state.loaded && !state.featuredData) {
+    if (!state.loaded && !selectedMatches?.length) {
       status.textContent='Actualisation des rencontres…';
       add(root,'div','featured-empty','Chargement de la sélection…');
       $('#home-selection-count').textContent='Sélection en préparation';
       return;
     }
-    const last=state.played.at(-1)?.date;
+    const matches=selectedMatches||[];
+    const last=matches.findLast(m=>m.score)?.date;
     const age=last?daysBetween(last,today()):null;
-    status.textContent=state.dataError && state.featuredData
-      ? 'Sélection multi-championnats disponible · championnat sélectionné temporairement indisponible'
-      : last
+    status.textContent=last
       ? (age>8 ? 'Données à contrôler · '+age+' j depuis le dernier score' : 'Dernier résultat · '+formatDate(last))
       : 'Aucun score terminé disponible';
     const majors=['paris saint','psg','olympique de marseille','marseille','olympique lyonnais',
@@ -809,22 +814,13 @@ body{font-size:14px;letter-spacing:0}
       const normalized=String(team).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
       return majors.some(v=>normalized.includes(v)) ? 1 : 0;
     };
-    // Home tabs are competition filters: never show another league's fixtures
-    // after the visitor selects Premier League, Bundesliga, etc.
-    const selectedLeague=state.league==='de-live'?'de.1':state.league;
-    const selectedMatches=state.featuredData && state.mode!=='demo' && state.mode!=='custom'
-      ? (state.loaded && !state.dataError ? state.matches : state.featuredData[selectedLeague])
-      : null;
-    const featuredLeagues=[{league:selectedLeague,matches:selectedMatches||state.matches}];
-    const upcoming=featuredLeagues.flatMap(({league,matches})=>matches
-      .filter(m=>!m.score && daysBetween(today(),m.date)>=0 && daysBetween(today(),m.date)<=30)
-      .map(match=>({match,league,matches})));
-    const scored=upcoming.map(({match,league,matches})=>{
+    const upcoming=matches.filter(m=>!m.score && daysBetween(today(),m.date)>=0 && daysBetween(today(),m.date)<=30);
+    const scored=upcoming.map(match=>{
       const analysis=forecast(match,matches);
       const popularity=match.editorialPriority||prestige(match.home)+prestige(match.away);
       const days=daysBetween(today(),match.date);
       const score=(analysis?30:0)+(analysis?.historyCount||0)*.25+popularity*11-days*.45;
-      return {match,analysis,score,league,matches,mode:matches===state.matches?state.mode:'football-data'};
+      return {match,analysis,score,league:match.league,matches,mode:matches===state.matches?state.mode:'football-data'};
     }).sort((a,b)=>Number(b.match.date===today())-Number(a.match.date===today()) || b.score-a.score || a.match.date.localeCompare(b.match.date)).slice(0,3);
     $('#home-selection-count').textContent=scored.length+' match'+(scored.length>1?'s':'')+' sélectionné'+(scored.length>1?'s':'');
     if (!scored.length) {
@@ -900,7 +896,6 @@ body{font-size:14px;letter-spacing:0}
       const provenance=add(card,'div','featured-recorded',m.recordedPrediction?'Enregistré avant le coup d’envoi':'Simulation non enregistrée');
       if(m.recordedPrediction)provenance.title='Enregistrée le '+new Date(m.recordedPrediction.createdAt).toLocaleString('fr-FR');
     }
-    window.dispatchEvent(new CustomEvent('cotego:competition',{detail:{league:state.league}}));
   }
 
   function competitionPools() {
@@ -1236,7 +1231,7 @@ body{font-size:14px;letter-spacing:0}
     }, {once:true});
   }
   </script>
-  <script src="/cotego-platform.js?v=20261124-odds-1" defer></script>
+  <script src="/cotego-platform.js?v=20261129-competition-1" defer></script>
   <script src="/cotego-account-test.js" defer></script>
 </body>
 </html>
