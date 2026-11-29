@@ -152,6 +152,8 @@ try {
       const detailPercentages=await page.locator('#modal-content .modal-pick p b:first-child').allTextContents();
       assert.deepEqual(detailPercentages,marketPercentages,
         'Opening details must preserve the displayed card probabilities');
+      await page.locator('#match-evidence').waitFor();
+      assert.ok(await page.locator('#match-evidence [data-form-home] li').count()<=5);
       const lab=page.locator('#match-lab');
       await lab.waitFor();
       await lab.locator('select').first().selectOption('over25');

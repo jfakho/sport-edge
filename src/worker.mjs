@@ -9,6 +9,7 @@ import {handleBillingTest} from './billing-test.mjs';
 import {journalFeed,readJournal,synchronizeJournal} from './prediction-journal.mjs';
 import {getBookmakerOdds,readOddsBudget} from './bookmaker-odds.mjs';
 import {fetchFootballProvider} from './football-provider-cache.mjs';
+import {getOpenLigaSeason} from './openliga-source.mjs';
 
 const CACHE_SECONDS = 600;
 const CODES = Object.keys(COMPETITIONS);
@@ -35,6 +36,7 @@ const internalWorker = {
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
     if (url.pathname.startsWith('/api/account/') || url.pathname.startsWith('/api/billing/')) return handleBillingTest(request,env);
     if (request.method !== 'GET') return errorJSON('Méthode non autorisée',405,{allow:'GET'});
+    if (url.pathname === '/api/sources/openliga') return getOpenLigaSeason(request,context);
     if (url.pathname === '/api/status') return new Response(JSON.stringify({ok:true,service:'cotego',api:'available',footballDataConfigured:!!env.FOOTBALL_DATA_API_KEY,journalConfigured:!!env.COTEGO_AUDIT_DB,journalSetup:env.COTEGO_JOURNAL_SETUP??null,oddsConfigured:!!env.ODDS_API_KEY,accountsConfigured:!!env.COTEGO_DB&&!!env.COTEGO_AUTH_PEPPER,stripeTestConfigured:/^(sk|rk)_test_/.test(env.STRIPE_TEST_SECRET_KEY||'')&&!!env.STRIPE_TEST_PRICE_ID&&!!env.STRIPE_TEST_WEBHOOK_SECRET,deploymentId:env.CF_VERSION_METADATA?.id ?? null,liveScores:false}),{headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
     if(url.pathname==='/api/odds/status'){
       try {return Response.json({ok:true,configured:!!env.ODDS_API_KEY,budget:await readOddsBudget(env.COTEGO_AUDIT_DB)},{headers:{'cache-control':'no-store'}});}

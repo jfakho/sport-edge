@@ -1,0 +1,32 @@
+{
+  "season": "2017–2018",
+  "source": "https://doi.org/10.6084/m9.figshare.c.4415000.v5",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "leagues": {
+    "en.1": {
+      "matches": 380,
+      "corners": 3910,
+      "fouls": 8138
+    },
+    "fr.1": {
+      "matches": 380,
+      "corners": 3738,
+      "fouls": 10202
+    },
+    "de.1": {
+      "matches": 306,
+      "corners": 2891,
+      "fouls": 8656
+    },
+    "it.1": {
+      "matches": 380,
+      "corners": 3916,
+      "fouls": 9994
+    },
+    "es.1": {
+      "matches": 380,
+      "corners": 3726,
+      "fouls": 10965
+    }
+  }
+}
