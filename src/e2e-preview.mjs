@@ -141,8 +141,7 @@ try {
       // mapping is covered by deterministic adapter unit tests.
       console.log('Verified Paris club IDs in current feed: '+[...parisNames.keys()].join(', ')+' (absence is not a mapping failure)');
       const marketNames=await actualCard.locator('.featured-scenario-market').allTextContents();
-      const marketPercentages=(await actualCard.locator('.featured-scenario-prob').allTextContents())
-        .map(text=>Number(text.match(/(\d+) %/)?.[1]));
+      const marketPercentages=await actualCard.locator('.scenario-probability').allTextContents();
       const sample=(await actualCard.locator('.featured-confidence').innerText()).match(/(\d+) résultats historiques/)?.[1];
       assert.equal(marketNames.length,3,'Actual featured card needs three scenarios');
       assert.ok(sample,'Actual featured sample size must be shown');
@@ -150,10 +149,9 @@ try {
       await page.locator('#analysis-modal:not(.hidden)').waitFor({state:'visible',timeout:5000});
       assert.deepEqual(await page.locator('#modal-content .modal-pick h4').allTextContents(),marketNames,
         'Opening details must preserve the card scenario selections');
-      const detailPercentages=(await page.locator('#modal-content .modal-pick p b:first-child').allTextContents())
-        .map(text=>Math.round(Number.parseFloat(text)));
+      const detailPercentages=await page.locator('#modal-content .modal-pick p b:first-child').allTextContents();
       assert.deepEqual(detailPercentages,marketPercentages,
-        'Opening details must preserve the card probabilities, allowing display rounding');
+        'Opening details must preserve the displayed card probabilities');
       const comparison=page.locator('#modal-content .manual-odd').first();
       assert.equal(await comparison.getAttribute('open'),null,'Manual odds entry must be optional');
       await comparison.locator('summary').click();

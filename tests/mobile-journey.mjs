@@ -59,11 +59,11 @@ export async function verifyMobileJourney(page,{searchTeam='Chelsea',capture=asy
       return tab.left>=strip.left-1&&tab.right<=strip.right+1;
     }),'The selected competition must stay visible in the mobile tab strip');
     const names=await cards.first().locator('.featured-scenario-market').allTextContents();
-    const probs=(await cards.first().locator('.scenario-probability').allTextContents()).map(t=>parseInt(t,10));
+    const probs=await cards.first().locator('.scenario-probability').allTextContents();
     await cards.first().locator('.featured-action').click();
     await page.locator('#analysis-modal:not(.hidden)').waitFor();
     assert.deepEqual(await page.locator('#modal-content .modal-pick h4').allTextContents(),names);
-    assert.deepEqual((await page.locator('#modal-content .modal-pick p b:first-child').allTextContents()).map(t=>Math.round(parseFloat(t))),probs);
+    assert.deepEqual(await page.locator('#modal-content .modal-pick p b:first-child').allTextContents(),probs);
     await page.locator('#modal-content .modal-pick').last().scrollIntoViewIfNeeded();
     assert.ok(await page.locator('#modal-content .modal-pick').last().isVisible());
     await page.locator('#close-modal').click();

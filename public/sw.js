@@ -1,4 +1,4 @@
-const CACHE='cotego-shell-20261129-competition-01';
+const CACHE='cotego-shell-20261129-competition-02';
 const SHELL=['/','/manifest.webmanifest','/favicon.svg','/cotego-rework.css','/cotego-sport.css?v=20261124-mobile-2','/cotego-platform.js?v=20261129-competition-1','/live-scores.js','/cotego-media.js?v=20261115-1','/cotego-presentation.js?v=20261115-1'];
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate', event => event.waitUntil((async()=>{for(const name of await caches.keys()) if(name.startsWith('cotego-shell-') && name !== CACHE) await caches.delete(name);await self.clients.claim()})()));
