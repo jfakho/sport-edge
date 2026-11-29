@@ -44,6 +44,9 @@ try {
       }
       assert.ok(loaded,'Preview must respond HTTP 2xx');
       assert.equal(await page.locator('#page-home').count(),1);
+      await page.getByRole('heading',{name:'Programme des matchs'}).waitFor();
+      const cover=page.locator('.programme-cover-photo');
+      assert.ok(await cover.evaluate(async img=>{await img.decode();return img.naturalWidth>0;}),'Programme cover image must load');
       // PWA regression: the deployed preview must expose install metadata and assets.
       // This validates HTTP availability, not actual OS installation or offline support.
       const manifestLink=page.locator('link[rel="manifest"]');
@@ -156,6 +159,8 @@ try {
       assert.ok(await page.locator('#match-evidence [data-form-home] li').count()<=5);
       const lab=page.locator('#match-lab');
       await lab.waitFor();
+      await page.getByRole('button',{name:'Comparer',exact:true}).click();
+      assert.equal(await page.evaluate(()=>document.activeElement.id),'match-lab-title');
       await lab.locator('select').first().selectOption('over25');
       await lab.locator('select').last().selectOption('under25');
       assert.match(await lab.locator('[data-lab-relation]').innerText(),/s’excluent/);
@@ -229,7 +234,7 @@ try {
         for(const check of await verifyMobileJourney(page,{searchTeam}))console.log('PASS mobile journey: '+check);
       }
       // Switch to isolated synthetic fixtures. No dependency on private APIs.
-      const nav=viewport.width<700?'.cotego-bottom-nav button':'.sidebar button';
+      const nav=viewport.width<700?'.cotego-bottom-nav button':'.programme-nav button';
       await page.locator(nav+'[data-page="dashboard"]').click();
       await page.locator('#page-dashboard').waitFor({state:'visible',timeout:8000});
       await page.locator('#league-select').selectOption('demo');

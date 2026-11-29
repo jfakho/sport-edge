@@ -384,14 +384,6 @@ button{cursor:pointer}
 
 /* Football home: fixture sheet and source ledger. */
 #page-home{--desk-ink:#25212b;--desk-rule:#d8d2ce;--desk-paper:#faf8f3;--desk-accent:#853a2a}
-.football-desk{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin:25px 0 30px;padding:30px 34px;background:#282332;border-bottom:5px solid #a34f37;color:#fff}
-.desk-date{margin:0 0 7px;color:#f3c5a9;font-size:14px;font-weight:700;text-transform:capitalize}
-.football-desk h1{margin:0;color:#fff;font-family:Georgia,serif;font-size:clamp(32px,5vw,67px);font-weight:700;line-height:1.02}
-.desk-copy{margin:12px 0 0;max-width:51ch;color:#f3edf5;font-size:15px;line-height:1.45}
-.desk-history{flex-shrink:0;display:inline-flex;align-items:center;gap:13px;min-height:44px;padding:8px 12px;border:1px solid #a99cac;background:none;color:#fff;font-weight:700;text-align:left}
-.desk-history:hover{background:#4b3e50}
-body:has(#page-home.visible) .topbar{background:#282332}
-body:has(#page-home.visible) .header-plus{background:#853a2a}
 #page-home .home-workspace{gap:30px}
 #page-home .home-intro{align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 14px}
 #page-home .home-intro h2{color:var(--desk-ink);font-family:Georgia,serif;font-size:27px}
@@ -445,9 +437,6 @@ body:has(#page-home.visible) .header-plus{background:#853a2a}
  #page-home .featured-grid:not(.compact) .scenario-probability{font-size:22px}
 }
 @media(max-width:700px){
- .football-desk{align-items:flex-start;flex-direction:column;gap:10px;margin:14px 0 18px;padding:16px 16px 13px}
- .desk-copy{margin-top:8px;font-size:14px}
- .desk-history{border-color:transparent;padding:5px 0;min-height:40px;text-decoration:underline;text-underline-offset:3px}
  #page-home .home-intro h2{font-size:23px}
  .match-evidence{padding:14px 12px}
 }

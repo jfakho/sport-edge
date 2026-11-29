@@ -1,5 +1,16 @@
 [
   {
+    "id": "programme-stade",
+    "kind": "cover",
+    "path": "/media/programme-stade.jpg",
+    "title": "Stade avant le coup d’envoi",
+    "source": "ImageGen intégré",
+    "credit": "Illustration créée pour COTEGO",
+    "date": "2026-11-29",
+    "prompt": "Use case: photorealistic-natural. Asset: editorial image for the COTEGO football match programme, displayed in a wide 2:1 rectangle. Photograph the touchline at a modest European football ground immediately before a night match, from high in an empty corner of the stand. The chalk boundary and edge of the penalty area cross the frame at an angle, with muted floodlit olive grass, soft shadows, rows of dark seats at the top, and one muted amber tunnel light in the distance. Cropping-safe focal point around the centre-right. Documentary sports photography on 35mm film, a little grain and imperfect paint line, sober exposure and plausible stadium geometry. No people, no logos, no writing, no typography, no graphic overlays, no artificial streaks, no named stadium or badge. Landscape.",
+    "bytes": 138007
+  },
+  {
     "id": "ligue-1",
     "kind": "logo",
     "path": "/media/ligue-1.png",

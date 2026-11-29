@@ -166,10 +166,14 @@ body{font-size:14px;letter-spacing:0}
   <title>COTEGO | Le football, vu par les chiffres</title>
   <link rel="stylesheet" href="/cotego-rework.css?v=20261124-mobile-2">
   <link rel="stylesheet" href="/cotego-sport.css?v=20261129-football-desk">
+  <link rel="preload" href="/fonts/barlow-condensed-bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/cotego-programme.css?v=1">
 </head>
 <body>
   <div class="app-shell">
-    <aside class="sidebar">
+    <div class="menu-backdrop hidden" id="menu-backdrop" aria-hidden="true"></div>
+    <aside class="sidebar" id="site-menu" inert>
+      <button type="button" id="site-menu-close" class="site-menu-close" aria-label="Fermer le menu">×</button>
       <div class="brand"><div class="brand-symbol" aria-hidden="true"><span></span><span></span><span></span></div><div><strong>COTE<span>GO</span></strong><small>Analyses football</small></div></div>
       <div class="sidebar-label">NAVIGATION</div>
       <nav class="sidebar-nav" aria-label="Navigation principale">
@@ -198,23 +202,29 @@ body{font-size:14px;letter-spacing:0}
     </aside>
     <main class="main-area">
       <header class="topbar">
-        <button class="mobile-menu" id="mobile-menu" aria-label="Ouvrir le menu">☰</button>
-        <div class="breadcrumb">COTEGO <span>/</span> <span id="breadcrumb-page">À la une</span></div>
+        <button type="button" class="mobile-menu" id="mobile-menu" aria-label="Ouvrir le menu" aria-controls="site-menu" aria-expanded="false">☰</button>
+        <button type="button" class="programme-brand" data-page="home" aria-label="COTEGO, accueil">COTEGO<span aria-hidden="true">.</span></button>
+        <nav class="programme-nav" aria-label="Navigation rapide">
+          <button type="button" data-page="home" aria-current="page">Programme</button>
+          <button type="button" data-page="dashboard">Matchs</button>
+          <button type="button" data-link="dashboard" data-favs="1">Favoris</button>
+          <button type="button" data-page="history">Journal</button>
+        </nav>
         <form class="global-search" id="global-search" role="search"><label class="sr-only" for="global-search-input">Rechercher une équipe</label><span aria-hidden="true">⌕</span><input id="global-search-input" placeholder="Rechercher une équipe…" autocomplete="off"><button type="submit" aria-label="Rechercher">OK</button></form>
         <div class="topbar-right"><button class="header-plus" data-link="membership">COTEGO Plus</button><span class="live-badge"><i></i> BÊTA</span><div class="avatar">CG</div></div>
       </header>
 
       <section class="page visible" id="page-home">
-        <header class="football-desk">
-          <div>
-            <p class="desk-date" id="desk-date"></p>
-            <h1>Le tableau des matchs</h1>
-            <p class="desk-copy">Calendrier, forme récente et probabilités avant match.</p>
+        <header class="programme-cover">
+          <div class="programme-cover-copy">
+            <time class="programme-date" id="desk-date"></time>
+            <h1>Programme<br> des matchs</h1>
+            <button type="button" class="sports-results programme-journal" data-page="history">Consulter le journal <span aria-hidden="true">↗</span></button>
           </div>
-          <button type="button" class="sports-results desk-history" data-page="history">Journal des prévisions <span aria-hidden="true">↗</span></button>
+          <img class="programme-cover-photo" src="/media/programme-stade.jpg" alt="" width="1120" height="560" fetchpriority="high">
         </header>
         <div class="home-workspace"><div class="home-center">
-        <div class="home-intro"><h2>Prochaines rencontres</h2><span class="home-status" id="home-data-status" role="status">Chargement des rencontres…</span></div>
+        <div class="home-intro"><h2>Les prochaines affiches</h2><span class="home-status" id="home-data-status" role="status">Chargement des rencontres…</span></div>
         <div class="home-tabs" role="group" aria-label="Choisir un championnat">
           <button type="button" class="home-tab" data-featured-league="fr.1" aria-pressed="true"><img class="league-logo" src="/media/ligue-1.png" alt="" width="48" height="28">Ligue 1</button>
           <button type="button" class="home-tab" data-featured-league="en.1" aria-pressed="false"><img class="league-logo" src="/media/premier-league.png" alt="" width="48" height="28">Premier League</button>
@@ -223,13 +233,13 @@ body{font-size:14px;letter-spacing:0}
           <button type="button" class="home-tab" data-featured-league="de-live" aria-pressed="false"><img class="league-logo" src="/media/bundesliga.png" alt="" width="48" height="28">Bundesliga</button>
           <button type="button" class="home-tab" data-featured-league="intl.cl" aria-pressed="false">Ligue des champions</button>
         </div>
-        <div class="home-section-head"><div><h2 class="sr-only">Sélection de rencontres</h2><span class="home-count" id="home-selection-count">3 rencontres</span></div><div class="fixture-view" role="group" aria-label="Présentation des rencontres"><button type="button" data-fixture-view="photos" aria-pressed="true">Détail</button><button type="button" data-fixture-view="list" aria-pressed="false">Liste</button></div></div>
+        <div class="home-section-head"><div><h2 class="sr-only">Sélection de rencontres</h2><span class="home-count" id="home-selection-count">3 rencontres</span></div><div class="fixture-view" role="group" aria-label="Présentation des rencontres"><button type="button" data-fixture-view="photos" aria-pressed="true">Programme</button><button type="button" data-fixture-view="list" aria-pressed="false">Liste</button></div></div>
         <div class="featured-grid" id="featured-grid" aria-live="polite">
           <div class="featured-empty">Chargement de la sélection de matchs…</div>
         </div>
         <div class="home-all"><button type="button" class="btn btn-outline" data-link="dashboard">Explorer tous les matchs</button></div>
         </div><aside class="insight-rail" aria-label="Suivi COTEGO">
-          <section class="rail-card"><div class="rail-heading"><span class="status-dot"></span><span>Vos prévisions</span></div><h3>Les résultats</h3><p>Prévisions avant match, résultats après match.</p><div class="rail-metric"><strong id="rail-recorded-count">—</strong><span>prévisions archivées</span></div><div id="rail-journal-status" class="rail-status" role="status">Vérification du journal…</div><button class="rail-link" data-page="history">Voir l'historique <span>›</span></button></section>
+          <section class="rail-card programme-ledger"><h3>Le journal</h3><div class="rail-metric"><strong id="rail-recorded-count">—</strong><span>prévisions archivées dans la compétition</span></div><div id="rail-journal-status" class="rail-status" role="status">Vérification du journal…</div><button class="rail-link" data-page="history">Consulter le journal</button></section>
           <section class="rail-card archive-rail">
             <h3>Les données du match</h3>
             <dl>
@@ -239,7 +249,6 @@ body{font-size:14px;letter-spacing:0}
             </dl>
             <p id="rail-odds-status" class="rail-status" hidden></p>
           </section>
-          <section class="rail-card rail-plus"><h3>COTEGO Plus</h3><p>Le projet d’abonnement réunit le comparateur d’événements et les analyses détaillées. À découvrir pendant la bêta gratuite.</p><button class="btn btn-outline" data-link="membership">Voir l’offre envisagée</button></section>
         </aside></div>
         <p class="home-disclaimer">Probabilités estimées, pas des cotes de bookmaker. Modèle expérimental ; aucun gain garanti. <button type="button" data-link="method">Comprendre les estimations</button></p>
       </section>
@@ -247,18 +256,15 @@ body{font-size:14px;letter-spacing:0}
       <section class="page" id="page-dashboard">
         <div class="hero">
           <div class="hero-copy">
-            <div class="hero-overline">COTEGO / ANALYSES SPORTIVES</div>
-            <h1>Matchs & analyses</h1>
-            <p>Calendriers, résultats et probabilités expliquées. Une lecture statistique des rencontres, avec leurs sources et leurs limites.</p>
+            <h1>Matchs à analyser</h1>
+            <p>Filtrez les rencontres par championnat, date ou équipe.</p>
             <div class="hero-actions"><button class="btn btn-primary" id="jump-matches">Voir les rencontres <span>›</span></button><button class="btn btn-outline" data-link="method">Comprendre les calculs <span>›</span></button></div>
           </div>
-          <div class="hero-aside" aria-hidden="true"><span class="hero-aside-label">FOOTBALL / TENNIS / BASKET</span><div class="hero-aside-rule"></div><span class="hero-aside-small">Données avant opinions.</span></div>
         </div>
         <div class="data-status" id="source-status" role="status"><div><span class="source-dot"></span><strong id="source-name">Vérification des données</strong><span id="source-details">Chargement de la compétition sélectionnée…</span></div><span id="source-flag" class="source-flag">En attente</span></div>
         <div class="stats-grid">
           <div class="stat"><div class="stat-top">MATCHS À VENIR <span>›</span></div><div class="stat-number" id="metric-upcoming">—</div><div class="stat-desc" id="metric-window">Sur la période choisie</div></div>
           <div class="stat"><div class="stat-top">MATCHS HISTORIQUES <span>◷</span></div><div class="stat-number" id="metric-played">—</div><div class="stat-desc">Utilisables pour les calculs</div></div>
-          <div class="stat"><div class="stat-top">MODÈLES DE SCÉNARIOS <span>◎</span></div><div class="stat-number">03</div><div class="stat-desc">Cibles théoriques : 1,5 · 2 · 3</div></div>
           <div class="stat"><div class="stat-top">DERNIER SCORE ARCHIVÉ <span>◌</span></div><div class="stat-number stat-date" id="metric-latest">—</div><div class="stat-desc" id="metric-freshness">Vérifiez la fraîcheur des données</div></div>
         </div>
         <section class="cotego-live-panel" id="cotego-live-panel" aria-labelledby="cotego-live-heading">
@@ -363,7 +369,7 @@ body{font-size:14px;letter-spacing:0}
           <p>Repères historiques pour les corners et les fautes calculés par COTEGO à partir des données Wyscout publiées par Luca Pappalardo et Emanuele Massucco sur <a href="https://doi.org/10.6084/m9.figshare.c.4415000.v5">Figshare</a> sous licence <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Le jeu couvre la saison 2017–2018 des cinq grands championnats.</p>
         </div>
         <div class="info-card"><h3>Ce que les probabilités signifient</h3><p>COTEGO étudie des résultats historiques, des moyennes et des distributions mathématiques. La formule exacte et ses paramètres peuvent constituer un savoir-faire propre ; les limites et la nature des sources restent accessibles pour éviter toute confusion. Les résultats passés ne garantissent aucun résultat futur.</p></div>
-        <div class="info-card media-credits"><h3>Visuels & écussons</h3><p>Football et basket : seules des photos prises depuis un an au maximum, avec une date de prise de vue vérifiée, peuvent être affichées. Une photo sans date vérifiable ou plus ancienne est remplacée par les écussons des clubs. Pour le tennis, aucune limite d’ancienneté n’est appliquée.</p><p>Les écussons sont fournis par <a href="https://www.football-data.org/" target="_blank" rel="noopener noreferrer">Football-Data.org</a> et associés aux identifiants des équipes du calendrier. Si un écusson est indisponible, les initiales du club prennent sa place.</p><p>Logos des compétitions : <a href="https://commons.wikimedia.org/wiki/File:Ligue_1_2024_Logo.png" target="_blank" rel="noopener noreferrer">Ligue 1</a>, <a href="https://commons.wikimedia.org/wiki/File:Premier_League.svg" target="_blank" rel="noopener noreferrer">Premier League</a>, <a href="https://commons.wikimedia.org/wiki/File:Bundesliga_logo.svg" target="_blank" rel="noopener noreferrer">Bundesliga</a>, <a href="https://commons.wikimedia.org/wiki/File:LaLiga_2023_Horizontal_Logo.svg" target="_blank" rel="noopener noreferrer">La Liga</a>, <a href="https://commons.wikimedia.org/wiki/File:Serie_A_Made_in_Italy_logo.svg" target="_blank" rel="noopener noreferrer">Serie A</a> (sources Wikimedia Commons).</p><p>Les marques, logos et écussons restent la propriété de leurs titulaires. Ils identifient les équipes et les compétitions ; COTEGO n’est affilié à aucune ligue, aucun club ni aucun bookmaker.</p></div>
+        <div class="info-card media-credits"><h3>Visuels & écussons</h3><p>La couverture du programme montre un stade d’illustration généré pour COTEGO.</p><p>Football et basket : seules des photos prises depuis un an au maximum, avec une date de prise de vue vérifiée, peuvent être affichées. Une photo sans date vérifiable ou plus ancienne est remplacée par les écussons des clubs. Pour le tennis, aucune limite d’ancienneté n’est appliquée.</p><p>Les écussons sont fournis par <a href="https://www.football-data.org/" target="_blank" rel="noopener noreferrer">Football-Data.org</a> et associés aux identifiants des équipes du calendrier. Si un écusson est indisponible, les initiales du club prennent sa place.</p><p>Logos des compétitions : <a href="https://commons.wikimedia.org/wiki/File:Ligue_1_2024_Logo.png" target="_blank" rel="noopener noreferrer">Ligue 1</a>, <a href="https://commons.wikimedia.org/wiki/File:Premier_League.svg" target="_blank" rel="noopener noreferrer">Premier League</a>, <a href="https://commons.wikimedia.org/wiki/File:Bundesliga_logo.svg" target="_blank" rel="noopener noreferrer">Bundesliga</a>, <a href="https://commons.wikimedia.org/wiki/File:LaLiga_2023_Horizontal_Logo.svg" target="_blank" rel="noopener noreferrer">La Liga</a>, <a href="https://commons.wikimedia.org/wiki/File:Serie_A_Made_in_Italy_logo.svg" target="_blank" rel="noopener noreferrer">Serie A</a> (sources Wikimedia Commons).</p><p>Les marques, logos et écussons restent la propriété de leurs titulaires. Ils identifient les équipes et les compétitions ; COTEGO n’est affilié à aucune ligue, aucun club ni aucun bookmaker.</p></div>
         <div class="info-card"><h3>Informations légales et prévention</h3><p>Les mentions légales complètes, la politique de confidentialité et les conditions d'abonnement devront être finalisées et publiées avant l'ouverture commerciale. COTEGO ne prend pas de paris et ne garantit aucun gain. <a href="https://www.joueurs-info-service.fr/" target="_blank" rel="noopener noreferrer">Joueurs Info Service</a> · <a href="https://www.anj.fr/" target="_blank" rel="noopener noreferrer">Autorité nationale des jeux</a>.</p></div>
       </section>
 
@@ -377,7 +383,7 @@ body{font-size:14px;letter-spacing:0}
     </nav>
   </div>
 
-  <div class="modal-overlay hidden" id="analysis-modal" role="presentation"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-header"><div><div class="section-overline">FICHE MATCH / PROBABILITÉS</div><h2 id="modal-title">Analyse de la rencontre</h2><p id="modal-subtitle"></p></div><button class="close-modal" id="close-modal" aria-label="Fermer">×</button></div><div id="modal-content"></div></div></div>
+  <div class="modal-overlay hidden" id="analysis-modal" role="presentation"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-header"><div><h2 id="modal-title">Analyse de la rencontre</h2><p id="modal-subtitle"></p></div><button class="close-modal" id="close-modal" aria-label="Fermer">×</button></div><div id="modal-content"></div></div></div>
   <script src="/cotego-media.js?v=20261115-1"></script>
   <script src="/cotego-presentation.js?v=20261115-1"></script>
   <script src="/cotego-match-lab.js?v=1"></script>
@@ -857,7 +863,8 @@ body{font-size:14px;letter-spacing:0}
     }
     for (const item of scored) {
       const m=item.match, f=item.analysis;
-      const card=add(root,'article',f?'featured-card has-forecast':'featured-card');
+      const compactRow=root.childElementCount>0;
+      const card=add(root,'article','featured-card'+(f?' has-forecast':'')+(compactRow?' fixture-row':''));
       const head=add(card,'div','featured-top');
       const league=add(head,'span','featured-league');
       if(LEAGUE_MEDIA[item.league]){const logo=add(league,'img','league-logo');logo.src='/media/'+LEAGUE_MEDIA[item.league]+'.png';logo.alt='';logo.width=48;logo.height=28;}
@@ -917,7 +924,7 @@ body{font-size:14px;letter-spacing:0}
       } else add(textEl,'span','', 'Analyse statistique indisponible');
       const canRequest=m.analysisAccess?.mode==='freemium'&&m.sourceId;
       if(f?.restricted)add(card,'p','premium-lock','Cibles 2,00 et 3,00 · COTEGO Plus');
-      const action=add(bottom,'button','featured-action',f?'Ouvrir la fiche':canRequest?'Charger l’analyse':'Données insuffisantes');
+      const action=add(bottom,'button','featured-action',f?(compactRow?'Fiche':'Ouvrir la fiche'):canRequest?'Charger l’analyse':'Données insuffisantes');
       action.type='button';
       if(f||canRequest) {featuredAnalyses.set(m.id,item);action.dataset.analyze=m.id;action.dataset.analyzeLeague=item.league;}
       else action.disabled=true;
@@ -1012,7 +1019,7 @@ body{font-size:14px;letter-spacing:0}
     const canShowEvidence=!f.restricted && mode==='football-data' && m.teamIds?.length===2 && window.CotegoMatchEvidence;
     const historicalBenchmark=['fr.1','en.1','es.1','it.1','de.1'].includes(league);
     const evidence=canShowEvidence?`<section class="match-evidence" id="match-evidence" aria-labelledby="match-evidence-title">
-      <h3 id="match-evidence-title">Les données derrière l’analyse</h3>
+      <h3 id="match-evidence-title" tabindex="-1">Les données derrière l’analyse</h3>
       <div class="match-evidence-form">
         <div><h4>${escapeHtml(m.home)}</h4><ul data-form-home></ul></div>
         <div><h4>${escapeHtml(m.away)}</h4><ul data-form-away></ul></div>
@@ -1027,7 +1034,7 @@ body{font-size:14px;letter-spacing:0}
     </section>`:'';
     const canCompare=!f.restricted && f.grid?.length && window.CotegoMatchLab;
     const comparison=canCompare?`<section class="match-lab" id="match-lab" aria-labelledby="match-lab-title">
-      <header><h3 id="match-lab-title">Comparer deux événements</h3><p>Choisissez deux situations à vérifier sur ce match.</p></header>
+      <header><h3 id="match-lab-title" tabindex="-1">Comparer deux événements</h3><p>Choisissez deux situations à vérifier sur ce match.</p></header>
       <div class="match-lab-controls">
         <label><span>Premier événement</span><select></select></label>
         <label><span>Second événement</span><select></select></label>
@@ -1046,7 +1053,12 @@ body{font-size:14px;letter-spacing:0}
       <p class="match-lab-coverage">Corners et fautes · ${canShowEvidence&&historicalBenchmark?'voir le repère historique dans la fiche':'statistiques détaillées indisponibles'}</p>
     </section>`:'';
     const overview=f.restricted?'<p class="analysis-brief">Accès Découverte · cible 1,50</p>':`<div class="modal-score"><div class="score-card"><small>BUTS ATTENDUS PAR LE MODÈLE · DOMICILE</small><strong>${f.lh.toFixed(2)}</strong> <span>buts</span></div><div class="score-card"><small>BUTS ATTENDUS PAR LE MODÈLE · EXTÉRIEUR</small><strong>${f.la.toFixed(2)}</strong> <span>buts</span></div></div><div class="prob-title">Distribution des résultats (1 / N / 2)</div><div class="prob-plot"><div style="width:${f.home*100}%"></div><div style="width:${f.draw*100}%"></div><div style="width:${f.away*100}%"></div></div><div class="prob-labels"><span>1 · ${(f.home*100).toFixed(1)} %</span><span>N · ${(f.draw*100).toFixed(1)} %</span><span>2 · ${(f.away*100).toFixed(1)} %</span></div><div class="prob-title">Trois événements évalués séparément</div>`;
-    $('#modal-content').innerHTML=`${evidence}${comparison}${overview}${tierHTML}${f.restricted?'<p class="premium-lock">Cibles 2,00 et 3,00 et statistiques avancées : COTEGO Plus.</p>':''}<p class="analysis-brief">Estimations expérimentales · Les scénarios peuvent être corrélés.</p>${f.restricted?'':`<details class="analysis-more"><summary>Buts, mi-temps et simulateur buteur</summary><div>${footballExtrasMarkup(f,m,all)}</div></details>`}<details class="analysis-method"><summary>Méthode et limites des estimations</summary><div><div class="model-warning">⚠ ${escapeHtml(f.quality)}. Calcul basé sur ${f.historyCount} résultats précédant ce match, dont ${f.playedHome} matchs de l'équipe à domicile et ${f.playedAway} de l'équipe à l'extérieur (tous terrains). Dernier résultat disponible : ${escapeHtml(formatDateFull(lastResult))}. Modèle expérimental non calibré sur des données de validation indépendantes ; il n'intègre pas les absences ou compositions. Les cotes affichées sont théoriques, jamais des offres de bookmaker.</div><div class="modal-footer">Une valeur positive après saisie de votre cote indique seulement un écart mathématique selon <b>nos hypothèses non validées</b>. Elle ne signifie pas qu'un pari est rentable ni recommandé. Les trois scénarios peuvent être corrélés ; ils ne doivent pas être présentés comme un combiné.</div></div></details>`;
+    const analysisIndex=`<nav class="analysis-index" aria-label="Dans cette fiche">
+      ${canShowEvidence?'<button type="button" data-analysis-section="match-evidence-title">Données</button>':''}
+      ${canCompare?'<button type="button" data-analysis-section="match-lab-title">Comparer</button>':''}
+      <button type="button" data-analysis-section="match-scenarios-title">Scénarios</button>
+    </nav>`;
+    $('#modal-content').innerHTML=`${analysisIndex}${evidence}${comparison}<section class="analysis-scenarios" aria-labelledby="match-scenarios-title"><h3 id="match-scenarios-title" tabindex="-1">Scénarios du match</h3>${overview}${tierHTML}</section>${f.restricted?'<p class="premium-lock">Cibles 2,00 et 3,00 et statistiques avancées : COTEGO Plus.</p>':''}<p class="analysis-brief">Estimations expérimentales · Les scénarios peuvent être corrélés.</p>${f.restricted?'':`<details class="analysis-more"><summary>Buts, mi-temps et simulateur buteur</summary><div>${footballExtrasMarkup(f,m,all)}</div></details>`}<details class="analysis-method"><summary>Méthode et limites des estimations</summary><div><div class="model-warning">⚠ ${escapeHtml(f.quality)}. Calcul basé sur ${f.historyCount} résultats précédant ce match, dont ${f.playedHome} matchs de l'équipe à domicile et ${f.playedAway} de l'équipe à l'extérieur (tous terrains). Dernier résultat disponible : ${escapeHtml(formatDateFull(lastResult))}. Modèle expérimental non calibré sur des données de validation indépendantes ; il n'intègre pas les absences ou compositions. Les cotes affichées sont théoriques, jamais des offres de bookmaker.</div><div class="modal-footer">Une valeur positive après saisie de votre cote indique seulement un écart mathématique selon <b>nos hypothèses non validées</b>. Elle ne signifie pas qu'un pari est rentable ni recommandé. Les trois scénarios peuvent être corrélés ; ils ne doivent pas être présentés comme un combiné.</div></div></details>`;
     if(canShowEvidence)window.CotegoMatchEvidence.mount($('#match-evidence'),m,all);
     if(canCompare)window.CotegoMatchLab.mount($('#match-lab'),f.grid,m);
     ['scorer-team','scorer-name','scorer-share','scorer-minutes'].forEach(id=>$('#'+id)?.addEventListener('input',()=>updateScorer(f)));
@@ -1057,21 +1069,50 @@ body{font-size:14px;letter-spacing:0}
       if(!Number.isFinite(odd)||odd<=1||odd>1000){out.textContent='Saisir une cote supérieure à 1';out.className='value-output bad';return;}
       const delta=100*(prob*odd-1);out.textContent=`Écart théorique : ${delta>=0?'+':''}${delta.toFixed(1)} %`;out.className=`value-output ${delta>=0?'good':'bad'}`;
     }));
-    $('#analysis-modal').classList.remove('hidden');document.body.style.overflow='hidden';$('#close-modal').focus();
+    if($('#analysis-modal').classList.contains('hidden'))analysisReturnFocus=document.activeElement;
+    $('#analysis-modal').classList.remove('hidden');
+    $('.app-shell').inert=true;
+    document.body.style.overflow='hidden';
+    $('#close-modal').focus();
   }
-  function closeModal() {$('#analysis-modal').classList.add('hidden');document.body.style.overflow='';state.selectedId=null;}
+  let analysisReturnFocus=null;
+  function closeModal() {
+    state.selectedId=null;
+    if($('#analysis-modal').classList.contains('hidden'))return;
+    $('#analysis-modal').classList.add('hidden');
+    $('.app-shell').inert=false;
+    document.body.style.overflow='';
+    if(analysisReturnFocus?.isConnected)analysisReturnFocus.focus({preventScroll:true});
+    analysisReturnFocus=null;
+  }
+  function setMenu(open,{restore=false}={}) {
+    const drawer=$('#site-menu'),button=$('#mobile-menu');
+    if(drawer.classList.contains('open')===open)return;
+    drawer.classList.toggle('open',open);
+    drawer.inert=!open;
+    $$('.main-area,.cotego-bottom-nav').forEach(region=>{region.inert=open;});
+    $('#menu-backdrop').classList.toggle('hidden',!open);
+    button.setAttribute('aria-expanded',String(open));
+    button.setAttribute('aria-label',open?'Fermer le menu':'Ouvrir le menu');
+    if(open)drawer.querySelector('button')?.focus({preventScroll:true});
+    else if(restore)button.focus({preventScroll:true});
+  }
   function updateBottomNavigation(){
     const favoriteView=$('#favorites-toggle').getAttribute('aria-pressed')==='true';
-    $$('.cotego-bottom-nav button').forEach(b=>b.classList.toggle('active',(b.dataset.page||b.dataset.link)===state.currentPage && (state.currentPage!=='dashboard'||(b.dataset.favs==='1')===favoriteView)));
+    $$('.cotego-bottom-nav button,.programme-nav button').forEach(b=>{
+      const active=(b.dataset.page||b.dataset.link)===state.currentPage && (state.currentPage!=='dashboard'||(b.dataset.favs==='1')===favoriteView);
+      b.classList.toggle('active',active);
+      if(active)b.setAttribute('aria-current','page');
+      else b.removeAttribute('aria-current');
+    });
   }
   function navigate(page){
     state.currentPage=page;
     $$('.page').forEach(p=>p.classList.toggle('visible',p.id===`page-${page}`));
     $$('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
-    $('#breadcrumb-page').textContent={home:'À la une',dashboard:'Matchs & analyses',history:'Historique & tests',method:'Notre méthode',import:'Importer des données',lab:'Tennis & basket',membership:'COTEGO Plus',install:"Installer l'application",about:'À propos & sources'}[page]||'COTEGO';
     updateBottomNavigation();
     if(page==='home')renderFeatured();
-    $('.sidebar').classList.remove('open');
+    setMenu(false,{restore:true});
     if(page==='history')renderHistory();
     window.scrollTo({top:0,behavior:'smooth'});
   }
@@ -1254,8 +1295,21 @@ body{font-size:14px;letter-spacing:0}
   $('#download-template').addEventListener('click',downloadTemplate);
   $('#close-modal').addEventListener('click',closeModal);
   $('#analysis-modal').addEventListener('click',e=>{if(e.target.id==='analysis-modal')closeModal();});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
-  $('#mobile-menu').addEventListener('click',()=>$('.sidebar').classList.toggle('open'));
+  document.addEventListener('keydown',e=>{
+    if(e.key!=='Escape')return;
+    if(!$('#analysis-modal').classList.contains('hidden'))closeModal();
+    else setMenu(false,{restore:true});
+  });
+  $('#mobile-menu').addEventListener('click',()=>setMenu(!$('#site-menu').classList.contains('open'),{restore:true}));
+  $('#site-menu-close').addEventListener('click',()=>setMenu(false,{restore:true}));
+  $('#menu-backdrop').addEventListener('click',()=>setMenu(false,{restore:true}));
+  $('#modal-content').addEventListener('click',e=>{
+    const item=e.target.closest('[data-analysis-section]');
+    if(!item)return;
+    const heading=document.getElementById(item.dataset.analysisSection);
+    heading?.focus({preventScroll:true});
+    heading?.scrollIntoView({block:'start'});
+  });
   $('#file-input').addEventListener('change',async e=>{
     const f=e.target.files?.[0];if(!f)return;
     try {
@@ -1271,6 +1325,7 @@ body{font-size:14px;letter-spacing:0}
     e.target.value='';
   });
   $('#copyright-year').textContent=new Date().getFullYear();
+  $('#desk-date').dateTime=today();
   $('#desk-date').textContent=new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'Europe/Paris'}).format(new Date());
   window.SportEdgeTest = {tabularCSV,importTennisCSV,importBasketCSV,decodeOpenLiga,normalize,decodeDataset,forecast,poissonList,makeDemo,parseCSV,MARKET_TYPES,today,goalTotals,scorerProbability,halfTimeDistribution,gameHoldProbability,normalCdf,evaluateTiers};
   // One initial verified feed also supplies normal league-tab navigation.

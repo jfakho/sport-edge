@@ -55,7 +55,7 @@ test('inline app JavaScript has valid syntax',()=>{
 test('all multi-element actions use querySelectorAll helper instead of querySelector',()=>{
   const forbidden=/(?<!\$)\$\((?:'[^']+'|"[^"]+")\)\.(?:forEach|map|filter|some|every)\s*\(/g;
   assert.doesNotMatch(source,forbidden,'$ selects one element; use $$ for collections');
-  for(const selector of ['.home-tab','.odd-input','.page','.nav-item','.cotego-bottom-nav button']) {
+  for(const selector of ['.home-tab','.odd-input','.page','.nav-item','.cotego-bottom-nav button,.programme-nav button']) {
     assert.ok(source.includes(`$$('${selector}').forEach`),`Missing collection iteration for ${selector}`);
   }
 });
@@ -63,7 +63,7 @@ test('all multi-element actions use querySelectorAll helper instead of querySele
 
 test('match detail action opens the modal and navigation uses valid multi-select helper', () => {
   assert.doesNotMatch(source, /\$\$\$\(/, 'Unknown $$$ helper would prevent click handlers from finishing');
-  for (const selector of ['.home-tab','.odd-input','.page','.nav-item','.cotego-bottom-nav button']) {
+  for (const selector of ['.home-tab','.odd-input','.page','.nav-item','.cotego-bottom-nav button,.programme-nav button']) {
     assert.ok(source.includes("$$('" + selector + "').forEach"), 'Broken selector for ' + selector);
   }
   assert.ok(source.includes("const analyze=e.target.closest('[data-analyze]');if(analyze){"));
